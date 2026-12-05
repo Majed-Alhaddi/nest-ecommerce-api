@@ -1,0 +1,314 @@
+// ==========================================
+// PRISMA SCHEMA
+// ==========================================
+// Docs: https://pris.ly/d/prisma-schema
+// Hosted PostgreSQL: npx create-db
+
+
+// ==========================================
+// GENERATOR & DATABASE
+// ==========================================
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../generated/prisma"  // Uncomment this line to specify a custom output directory for the generated Prisma Client
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+// ==========================================
+// DATABASE ENUMS
+// ==========================================
+
+// Available user roles
+enum Role {
+  USER
+  ADMIN
+}
+
+// Available order statuses
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// Available payment statuses
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+
+// ==========================================
+// DATABASE MODELS
+// ==========================================
+
+
+// ------------------------------------------
+// USER MODEL
+// ------------------------------------------
+
+model User {
+  // Primary Key
+  id           String  @id @default(uuid())
+
+  // User Information
+  email        String  @unique
+  password     String
+  firstName    String?
+  lastName     String?
+  role         Role    @default(USER)
+  refreshToken String?
+
+  // Relations
+  orders       Order[]
+  carts        Cart[]
+  payments     Payment[]
+
+  // Timestamps
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([email])
+  @@map("users")
+}
+
+
+// ------------------------------------------
+// PRODUCT MODEL
+// ------------------------------------------
+
+model Product {
+  // Primary Key
+  id          String  @id @default(uuid())
+
+  // Product Information
+  name        String
+  description String?
+  price       Decimal @db.Decimal(10, 2)
+  stock       Int     @default(0)
+  sku         String  @unique
+  imageUrl    String?
+  isActive    Boolean @default(true)
+
+  // Relations
+  orderItems  OrderItem[]
+  cartItems   CartItem[]
+
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([sku])
+  @@index([categoryId])
+  @@index([isActive])
+  @@map("products")
+}
+
+
+// ------------------------------------------
+// CATEGORY MODEL
+// ------------------------------------------
+
+model Category {
+  // Primary Key
+  id          String  @id @default(uuid())
+
+  // Category Information
+  name        String
+  description String?
+  slug        String  @unique
+  imageUrl    String?
+  isActive    Boolean @default(true)
+
+  // Relations
+  products    Product[]
+
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([slug])
+  @@index([isActive])
+  @@map("categories")
+}
+
+
+// ------------------------------------------
+// ORDER ITEM MODEL
+// ------------------------------------------
+
+model OrderItem {
+  // Primary Key
+  id        String  @id @default(uuid())
+
+  // Item Information
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+
+  // Product Relation
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  // Order Relation
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+
+// ------------------------------------------
+// CART ITEM MODEL
+// ------------------------------------------
+
+model CartItem {
+  // Primary Key
+  id        String  @id @default(uuid())
+
+  // Item Information
+  quantity  Int     @default(1)
+
+  // Product Relation
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  // Cart Relation
+  cartId    String
+  cart      Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Constraints, Indexes & Table Configuration
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+  @@map("carts_items")
+}
+
+
+// ------------------------------------------
+// ORDER MODEL
+// ------------------------------------------
+
+model Order {
+  // Primary Key
+  id          String      @id @default(uuid())
+
+  // Order Information
+  orderNumber String      @unique @default(cuid())
+  status      OrderStatus
+  totalAmount Decimal     @db.Decimal(10, 2)
+
+  // User Relation
+  userId      String
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Cart Relation
+  cartId      String?
+  cart        Cart?  @relation(fields: [cartId], references: [id])
+
+  // Shipping Information
+  shippingAddress String?
+
+  // Relations
+  orderItems  OrderItem[]
+  payment     Payment?
+
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([userId])
+  @@index([orderNumber])
+  @@index([status])
+  @@map("orders")
+}
+
+
+// ------------------------------------------
+// CART MODEL
+// ------------------------------------------
+
+model Cart {
+  // Primary Key
+  id         String @id @default(uuid())
+
+  // User Relation
+  userId     String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Cart Information
+  orders     Order[]
+  checkedOut Boolean @default(false)
+
+  // Relations
+  cartItems  CartItem[]
+
+  // Timestamps
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([userId])
+  @@map("carts")
+}
+
+
+// ------------------------------------------
+// PAYMENT MODEL
+// ------------------------------------------
+
+model Payment {
+  // Primary Key
+  id            String        @id @default(uuid())
+
+  // Payment Information
+  amount        Decimal       @db.Decimal(10, 2)
+  status        PaymentStatus @default(PENDING)
+  currency      String        @default("usd")
+  paymentMethod String?
+  transactionId String?
+
+  // User Relation
+  userId        String
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Order Relation
+  orderId       String @unique
+  order         Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Indexes & Table Configuration
+  @@index([orderId])
+  @@index([userId])
+  @@index([transactionId])
+  @@map("payments")
+}
