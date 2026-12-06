@@ -9,9 +9,10 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { AuthResponseDto } from './dto/auth.response.dto.js';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto.js';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
@@ -20,6 +21,8 @@ export class AuthService {
     constructor(
         private prisma: PrismaService,
         private jwtService: JwtService,
+        private configService: ConfigService,
+
     ) { }
 
     // REGISTER a new user
@@ -95,6 +98,9 @@ export class AuthService {
             this.jwtService.signAsync(
                 { ...payload, refershId },
                 {
+                    // تعديل هنا بالسطر 
+                    secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+
                     expiresIn: '7d', // Refresh token expires in 7 days
                 },
             ),
@@ -108,10 +114,19 @@ export class AuthService {
         userId: string,
         refreshToken: string,
     ): Promise<void> {
-        // const hashedRefreshToken = await bcrypt.hash(refreshToken, this.SALT_ROUNDS);
+        // await this.prisma.user.update({
+        //     where: { id: userId },
+        //     data: { refreshToken },
+        // });
+
+        //  هنا تعديلات
+        const hashedRefreshToken = createHash('sha256')
+            .update(refreshToken)
+            .digest('hex');
+
         await this.prisma.user.update({
             where: { id: userId },
-            data: { refreshToken },
+            data: { refreshToken: hashedRefreshToken },
         });
     }
 

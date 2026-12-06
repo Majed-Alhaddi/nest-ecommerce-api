@@ -65,7 +65,8 @@ docs
 # others
 git-guide.html
 /generated/prisma
-
+.claude
+.agents
 
 # Prisma generated client
 /generated

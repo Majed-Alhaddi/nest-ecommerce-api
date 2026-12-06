@@ -79,7 +79,7 @@ import {
 export class RegisterDto {
   @ApiProperty({
     description: 'User email address',
-    example: 'john.doe@example.com',
+    example: 'Majed.doe@example.com',
   })
   @IsEmail({}, { message: 'Please provide a valid email address' })
   @IsNotEmpty({ message: 'Email is required' })
@@ -100,7 +100,7 @@ export class RegisterDto {
 
   @ApiProperty({
     description: 'User first name',
-    example: 'John',
+    example: 'Majed',
     required: false,
   })
   @IsOptional()

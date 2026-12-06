@@ -16,7 +16,7 @@ export class LoginDto {
 
     @ApiProperty({
         description: 'User password',
-        example: 'Password123!'
+        example: 'newPassword123!'
     })
     @IsString()
     @IsNotEmpty({ message: 'Password is required' })

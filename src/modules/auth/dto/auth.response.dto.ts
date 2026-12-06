@@ -70,7 +70,7 @@ export class AuthResponseDto {
     example: {
       id: 'user-123',
       email: '<EMAIL>',
-      firstName: 'John',
+      firstName: 'Majed',
       lastName: 'Doe',
       role: 'USER',
     },
