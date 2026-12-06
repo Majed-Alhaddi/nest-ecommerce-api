@@ -43,7 +43,7 @@ export default defineConfig({
 In `.env`:
 
 ```env
-DATABASE_URL="sqlserver://localhost:1433;database=mydb;user=sa;password=Password123;encrypt=true;trustServerCertificate=true"
+DATABASE_URL="sqlserver://localhost:1433;database=mydb;user=sa;password=Password123!;encrypt=true;trustServerCertificate=true"
 ```
 
 ### Connection String Format

@@ -5,7 +5,9 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, ExtractJwt } from 'passport-jwt';
 import { Request } from 'express';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+// import * as bcrypt from 'bcrypt';
+// هنا تعديل
+import { createHash, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 
 @Injectable()
@@ -57,13 +59,27 @@ export class RefreshTokenStrategy extends PassportStrategy(
             throw new UnauthorizedException('Invalid refresh token');
         }
 
-        const refreshTokenMatches = await bcrypt.compare(
-            refreshToken,
-            user.refreshToken,
-        );
+        // const refreshTokenMatches = await bcrypt.compare(
+        //     refreshToken,
+        //     user.refreshToken,
+        // );
 
-        if (!refreshTokenMatches) {
-            throw new UnauthorizedException('Invalid refresh does not match');
+        // if (!refreshTokenMatches) {
+        //     throw new UnauthorizedException('Invalid refresh does not match');
+        // }
+        //  هنا تعديل 
+        const hashedRefreshToken = createHash('sha256')
+            .update(refreshToken)
+            .digest('hex');
+
+        const storedTokenBuffer = Buffer.from(user.refreshToken, 'hex');
+        const incomingTokenBuffer = Buffer.from(hashedRefreshToken, 'hex');
+
+        if (
+            storedTokenBuffer.length !== incomingTokenBuffer.length ||
+            !timingSafeEqual(storedTokenBuffer, incomingTokenBuffer)
+        ) {
+            throw new UnauthorizedException('Invalid refresh token');
         }
 
         return { id: user.id, email: user.email, role: user.role };
