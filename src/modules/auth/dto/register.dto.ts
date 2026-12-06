@@ -1,10 +1,11 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
-    IsEmail,
-    IsNotEmpty,
-    IsOptional,
-    IsString,
-    Matches,
-    MinLength,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MinLength,
 } from 'class-validator';
 
 
@@ -12,32 +13,50 @@ import {
 
 export class RegisterDto {
 
-    // email
-    @IsEmail({}, { message: 'Please provide a valid email address' })
-    @IsNotEmpty({ message: 'Email is required' })
-    email: string;
+  // email
+  @ApiProperty({
+    description: 'User email address',
+    example: 'majed@gmail.com',
+  })
+  @IsEmail({}, { message: 'Please provide a valid email address' })
+  @IsNotEmpty({ message: 'Email is required' })
+  email: string;
 
 
-    // password
-    @IsString()
-    @IsNotEmpty({ message: 'Password is required' })
-    @MinLength(8, { message: 'Password must be at least 8 chearacters long' })
-    @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
-        message:
-            'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
-    })
-    password: string;
+  // password
+  @ApiProperty({
+    description: 'User password',
+    example: 'Password123!',
+  })
+  @IsString()
+  @IsNotEmpty({ message: 'Password is required' })
+  @MinLength(8, { message: 'Password must be at least 8 chearacters long' })
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
+    message:
+      'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character',
+  })
+  password: string;
 
 
-    // first name
-    @IsOptional()
-    @IsString()
-    firstName?: string;
+  // first name
+  @ApiProperty({
+    description: 'User first name',
+    example: 'Majed',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  firstName?: string;
 
-    // last name
-    @IsOptional()
-    @IsString()
-    lastName?: string;
+  // last name
+  @ApiProperty({
+    description: 'User last name',
+    example: 'Al-Majed',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  lastName?: string;
 
 }
 
