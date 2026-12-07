@@ -274,56 +274,64 @@ sequenceDiagram
 ## Project structure
 
 ```text
-nest-ecommerce-api/
-├─ prisma/
-│  ├─ schema.prisma                  Data models and enums
-│  └─ migrations/
-│     ├─ migration_lock.toml
-│     └─ 20261205021236_init/
-│        └─ migration.sql            Initial tables and relations
+src/
+├── main.ts
+├── app.module.ts
+├── app.controller.ts
+├── app.service.ts
 │
-├─ src/
-│  ├─ main.ts                        Entry point: prefix, validation, CORS, Swagger
-│  ├─ app.module.ts                  Root module, global throttler
-│  ├─ app.controller.ts              GET /api/v1
-│  ├─ app.controller.spec.ts
-│  ├─ app.service.ts
-│  │
-│  ├─ common/
-│  │  ├─ decrators/                  Roles, current-user and throttle decorators
-│  │  ├─ guards/                     JWT and roles guards
-│  │  └─ interfaces/                 RequestWithUser
-│  │
-│  ├─ prisma/
-│  │  ├─ prisma.module.ts            Global module
-│  │  ├─ prisma.service.ts           Database connection
-│  │  └─ prisma.service.spec.ts
-│  │
-│  └─ modules/                       Each module: *.module.ts, *.controller.ts,
-│     │                              *.service.ts, *.spec.ts and a dto/ folder
-│     ├─ auth/                       Register, login, refresh, logout, JWT strategies
-│     ├─ users/                      Profile and user administration
-│     ├─ category/                   Category CRUD
-│     ├─ prodcuts/                   Product CRUD and stock
-│     ├─ carts/                      Cart and guest merge
-│     ├─ orders/                     Orders and admin views
-│     └─ payments/                   Stripe integration
+├── common/
+│   ├── decorators/
+│   ├── guards/
+│   └── interfaces/
 │
-├─ test/
-│  └─ app.e2e-spec.ts                End-to-end test
+├── prisma/
+│   ├── prisma.module.ts
+│   └── prisma.service.ts
 │
-├─ package.json
-├─ package-lock.json
-├─ nest-cli.json
-├─ tsconfig.json
-├─ tsconfig.build.json
-├─ prisma7.config.ts                 Prisma schema, migrations path, database URL
-├─ vitest.config.ts                  Unit test config
-├─ vitest.config.e2e.ts              End-to-end test config
-├─ eslint.config.mjs
-├─ .oxlintrc.json
-├─ .prettierrc
-└─ .gitignore
+└── modules/
+    ├── auth/
+    │   ├── dto/
+    │   ├── strategies/
+    │   ├── auth.controller.ts
+    │   ├── auth.service.ts
+    │   └── auth.module.ts
+    │
+    ├── users/
+    │   ├── dto/
+    │   ├── users.controller.ts
+    │   ├── users.service.ts
+    │   └── users.module.ts
+    │
+    ├── category/
+    │   ├── dto/
+    │   ├── category.controller.ts
+    │   ├── category.service.ts
+    │   └── category.module.ts
+    │
+    ├── prodcuts/
+    │   ├── dto/
+    │   ├── products.controller.ts
+    │   ├── products.service.ts
+    │   └── products.module.ts
+    │
+    ├── carts/
+    │   ├── dto/
+    │   ├── carts.controller.ts
+    │   ├── carts.service.ts
+    │   └── carts.module.ts
+    │
+    ├── orders/
+    │   ├── dto/
+    │   ├── orders.controller.ts
+    │   ├── orders.service.ts
+    │   └── orders.module.ts
+    │
+    └── payments/
+        ├── dto/
+        ├── payments.controller.ts
+        ├── payments.service.ts
+        └── payments.module.ts
 ```
 
 **Data models:** `User`, `Category`, `Product`, `Cart`, `CartItem`, `Order`, `OrderItem`, `Payment`.
