@@ -8,6 +8,8 @@ import { UsersModule } from './modules/users/users.module.js';
 import { CategoryModule } from './modules/category/category.module.js';
 import { ProductsModule } from './modules/prodcuts/products.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
+import { CartsModule } from './modules/carts/cart.module.js';
 
 
 @Module({
@@ -17,7 +19,7 @@ import { OrdersModule } from './modules/orders/orders.module.js';
       envFilePath: '.env',
     }),
 
-    PrismaModule, AuthModule, UsersModule, CategoryModule, ProductsModule, OrdersModule],
+    PrismaModule, AuthModule, UsersModule, CategoryModule, ProductsModule, OrdersModule, PaymentsModule, CartsModule],
   controllers: [AppController],
   providers: [AppService],
 })
