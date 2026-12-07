@@ -9,7 +9,10 @@ import { CategoryModule } from './modules/category/category.module.js';
 import { ProductsModule } from './modules/prodcuts/products.module.js';
 import { OrdersModule } from './modules/orders/orders.module.js';
 import { PaymentsModule } from './modules/payments/payments.module.js';
-import { CartsModule } from './modules/carts/cart.module.js';
+import { CartModule } from './modules/carts/cart.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+
 
 
 @Module({
@@ -18,9 +21,28 @@ import { CartsModule } from './modules/carts/cart.module.js';
       isGlobal: true,
       envFilePath: '.env',
     }),
-
-    PrismaModule, AuthModule, UsersModule, CategoryModule, ProductsModule, OrdersModule, PaymentsModule, CartsModule],
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60, // seconds
+        limit: 10, // 10 requests per 60 seconds
+      },
+    ]),
+    PrismaModule,
+    AuthModule,
+    UsersModule,
+    CategoryModule,
+    CartModule,
+    ProductsModule,
+    OrdersModule,
+    PaymentsModule,
+  ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule { }
