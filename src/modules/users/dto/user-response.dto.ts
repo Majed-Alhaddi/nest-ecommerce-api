@@ -35,13 +35,13 @@ export class UserResponseDto {
 
     @ApiProperty({
         description: 'Account creation date',
-        example: '2023-10-01T12:34:56.789Z',
+        example: '2026-10-01T12:34:56.789Z',
     })
     createdAt: Date;
 
     @ApiProperty({
         description: 'Last account update date',
-        example: '2023-10-10T12:34:56.789Z',
+        example: '2026-10-10T12:34:56.789Z',
     })
     updatedAt: Date;
 }
