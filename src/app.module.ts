@@ -7,6 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { UsersModule } from './modules/users/users.module.js';
 import { CategoryModule } from './modules/category/category.module.js';
 import { ProductsModule } from './modules/prodcuts/products.module.js';
+import { OrdersModule } from './modules/orders/orders.module.js';
 
 
 @Module({
@@ -16,7 +17,7 @@ import { ProductsModule } from './modules/prodcuts/products.module.js';
       envFilePath: '.env',
     }),
 
-    PrismaModule, AuthModule, UsersModule, CategoryModule, ProductsModule],
+    PrismaModule, AuthModule, UsersModule, CategoryModule, ProductsModule, OrdersModule],
   controllers: [AppController],
   providers: [AppService],
 })
